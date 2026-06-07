@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PMHN Theory Match</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#f2ede4;--bg2:#e6ddd0;--card:#faf7f2;--sage:#6b8f71;--sage-l:#8aab8f;--sage-d:#4a6b50;
+  --tan:#c8b89a;--tan-d:#a09070;--cream:#faf7f2;--tx:#1e2419;--tx2:#3d4e3a;--tx3:#6b7d65;
+  --bdr:#b8c9b0;--ok:#3a7a42;--okb:#e6f4e8;--er:#8b2020;--erb:#fdeaea;
+  --m1:#4a6b50;--m2:#7a5c3a;--m3:#3d6b62;--m4:#7a4f5a;--m5:#5a4a7a;--m6:#7a6b3a;
+  --r:14px;--shadow:0 4px 20px rgba(74,107,80,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.display{font-family:'Playfair Display',serif}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;padding:2rem 1rem}
+.screen.active{display:block}
+
+/* ── HOME ── */
+#home{max-width:720px;margin:0 auto}
+.home-hdr{text-align:center;padding:3rem 0 2rem}
+.home-hdr .logo{font-size:3.2rem;margin-bottom:.4rem}
+.home-hdr h1{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--sage-d);line-height:1.2}
+.home-hdr p{color:var(--tx3);margin-top:.6rem;font-size:1rem;max-width:480px;margin-left:auto;margin-right:auto}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0}
+.mode-card{background:var(--card);border:2px solid var(--bdr);border-radius:var(--r);padding:1.5rem;cursor:pointer;transition:all .18s;text-align:center;position:relative;overflow:hidden}
+.mode-card::before{content:'';position:absolute;inset:0;background:var(--sage);opacity:0;transition:opacity .18s}
+.mode-card:hover{border-color:var(--sage);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mode-card:hover::before{opacity:.04}
+.mode-card .icon{font-size:2.4rem;margin-bottom:.6rem;display:block}
+.mode-card h3{font-size:1.05rem;color:var(--sage-d);margin-bottom:.3rem}
+.mode-card p{font-size:.83rem;color:var(--tx3);line-height:1.5}
+.mode-card .badge{position:absolute;top:.7rem;right:.7rem;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--tx3)}
+
+.cat-section{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:1.4rem;margin-bottom:1rem}
+.cat-section h3{font-size:.95rem;color:var(--sage-d);margin-bottom:.9rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
+.cat-grid{display:flex;flex-wrap:wrap;gap:.5rem}
+.cat-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--bdr);background:var(--bg);cursor:pointer;font-size:.82rem;color:var(--tx2);transition:all .14s;font-family:inherit}
+.cat-btn:hover{border-color:var(--sage);color:var(--sage-d)}
+.cat-btn.active{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+
+.start-row{text-align:center;margin:1.5rem 0}
+.btn{display:inline-block;padding:11px 26px;border-radius:9px;border:none;cursor:pointer;font-size:.96rem;font-weight:600;font-family:inherit;transition:all .15s}
+.btn-p{background:var(--sage);color:#fff}.btn-p:hover{background:var(--sage-d)}
+.btn-s{background:var(--bg2);color:var(--tx);border:1px solid var(--bdr)}.btn-s:hover{background:var(--bdr)}
+.btn-lg{padding:14px 36px;font-size:1.05rem}
+
+/* ── FLASHCARD MODE ── */
+#flashcard{max-width:640px;margin:0 auto}
+.fc-top{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.fc-top h2{font-size:1rem;color:var(--sage-d);flex:1}
+.fc-progress{flex:2;height:6px;background:var(--bg2);border-radius:10px;overflow:hidden}
+.fc-bar{height:100%;background:var(--sage);border-radius:10px;transition:width .3s}
+.fc-cnt{font-size:.82rem;color:var(--tx3);white-space:nowrap}
+
+.card-scene{perspective:900px;height:360px;margin-bottom:1.2rem;cursor:pointer}
+.card-3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.card-3d.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2rem;text-align:center;box-shadow:var(--shadow)}
+.card-front{background:var(--card);border:2px solid var(--bdr)}
+.card-back{background:var(--sage-d);transform:rotateY(180deg);color:#fff}
+.card-front .cat-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sage-l);margin-bottom:.8rem}
+.card-front .qtext{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--tx);line-height:1.4}
+.card-front .hint{font-size:.78rem;color:var(--tx3);margin-top:1.2rem;opacity:.7}
+.card-back .a-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin-bottom:.6rem}
+.card-back .atext{font-size:1.2rem;font-weight:600;line-height:1.4;margin-bottom:.8rem}
+.card-back .adesc{font-size:.84rem;opacity:.85;line-height:1.6;max-width:420px}
+
+.fc-nav{display:flex;align-items:center;justify-content:center;gap:1rem}
+.fc-knew{display:flex;gap:.6rem;justify-content:center;margin-bottom:.8rem}
+.btn-knew{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:.88rem;font-weight:600;font-family:inherit;transition:all .15s}
+.btn-yes{background:var(--okb);color:var(--ok);border:1.5px solid var(--ok)}.btn-yes:hover{background:var(--ok);color:#fff}
+.btn-no{background:var(--erb);color:var(--er);border:1.5px solid var(--er)}.btn-no:hover{background:var(--er);color:#fff}
+.btn-skip{background:var(--bg2);color:var(--tx3);border:1.5px solid var(--bdr)}.btn-skip:hover{background:var(--bdr)}
+.fc-knew-lbl{text-align:center;font-size:.78rem;color:var(--tx3);margin-bottom:.3rem}
+
+/* ── MATCH MODE ── */
+#match{max-width:1100px;margin:0 auto}
+.match-top{display:flex;align-items:center;gap:1rem;margin-bottom:.6rem}
+.match-top h2{font-size:1rem;color:var(--sage-d);flex:1}
+.timer-box{font-size:1.2rem;font-weight:700;color:var(--sage-d);font-family:'Playfair Display',serif;min-width:48px;text-align:center}
+.timer-box.warn{color:var(--er)}
+.match-subtitle{font-size:.82rem;color:var(--tx3);margin-bottom:1.2rem}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;align-items:start}
+.match-col-hdr{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);padding:.3rem .5rem;margin-bottom:.3rem}
+.mtile{padding:12px 14px;background:var(--card);border:2px solid var(--bdr);border-radius:10px;cursor:pointer;font-size:.85rem;line-height:1.5;transition:all .15s;color:var(--tx);min-height:54px;display:flex;align-items:center;word-break:break-word;white-space:normal;overflow:visible;height:auto}
+.mtile:hover:not(.matched):not(.wrong-flash){border-color:var(--sage-l);background:#f2f7f2}
+.mtile.selected{border-color:var(--sage);background:#eef4ee;font-weight:600}
+.mtile.matched{border-color:var(--ok);background:var(--okb);color:var(--ok);cursor:default;font-weight:600}
+.mtile.wrong-flash{border-color:var(--er);background:var(--erb);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.match-score{display:flex;gap:1rem;align-items:center;justify-content:center;margin-top:.7rem;font-size:.85rem;color:var(--tx3)}
+.match-score span{font-weight:700;color:var(--sage-d)}
+
+/* ── QUIZ MODE ── */
+#quiz{max-width:680px;margin:0 auto}
+.quiz-top{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-top h2{flex:1;font-size:1rem;color:var(--sage-d)}
+.qcard{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:1.8rem;box-shadow:var(--shadow)}
+.q-cat{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sage-l);margin-bottom:.7rem}
+.q-stem{font-size:1.05rem;line-height:1.65;color:var(--tx);margin-bottom:1.3rem;font-weight:500}
+.q-opts{display:flex;flex-direction:column;gap:.5rem}
+.q-opt{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border:1.5px solid var(--bdr);border-radius:9px;cursor:pointer;transition:all .14s;background:var(--bg)}
+.q-opt:hover:not(.dis){border-color:var(--sage-l);background:#f2f7f2}
+.q-opt.sel{border-color:var(--sage);background:#eef4ee}
+.q-opt.corr{border-color:var(--ok);background:var(--okb)}
+.q-opt.wrng{border-color:var(--er);background:var(--erb)}
+.q-opt.dis{cursor:default}
+.oltr{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;color:var(--tx2);background:#fff;transition:all .14s}
+.q-opt.sel .oltr{background:var(--sage);color:#fff;border-color:var(--sage)}
+.q-opt.corr .oltr{background:var(--ok);color:#fff;border-color:var(--ok)}
+.q-opt.wrng .oltr{background:var(--er);color:#fff;border-color:var(--er)}
+.otxt{font-size:.93rem;line-height:1.5;flex:1;padding-top:3px}
+.q-fb{margin-top:1.2rem;padding:1.1rem 1.3rem;border-radius:9px;border:1px solid;display:none}
+.q-fb.show{display:block}
+.q-fb.c{background:var(--okb);border-color:var(--ok)}.q-fb.w{background:var(--erb);border-color:var(--er)}
+.fb-tit{font-weight:700;font-size:.95rem;margin-bottom:.35rem}.c .fb-tit{color:var(--ok)}.w .fb-tit{color:var(--er)}
+.fb-txt{font-size:.87rem;line-height:1.6;color:var(--tx)}
+.fb-pearl{font-size:.82rem;background:#eef5ee;border-left:3px solid var(--sage);padding:8px 11px;border-radius:4px;color:var(--sage-d);margin-top:.6rem;line-height:1.5}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem}
+.q-streaks{font-size:.8rem;color:var(--tx3)}
+.q-streaks span{font-weight:700;color:var(--sage-d)}
+
+/* ── RESULTS ── */
+#results{max-width:600px;margin:0 auto;text-align:center}
+.res-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:2.2rem;box-shadow:var(--shadow);margin-top:2rem}
+.res-icon{font-size:4rem;margin-bottom:.6rem}
+.res-pct{font-family:'Playfair Display',serif;font-size:3.5rem;color:var(--sage-d);line-height:1}
+.res-lbl{font-size:.85rem;color:var(--tx3);margin-bottom.8rem}
+.res-msg{font-size:1rem;color:var(--tx2);margin:1rem 0;line-height:1.6}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:1.2rem 0}
+.sbox{background:var(--bg);border-radius:9px;padding:12px}.sbox .n{font-size:1.4rem;font-weight:700;color:var(--sage-d)}.sbox .l{font-size:.72rem;color:var(--tx3);margin-top:2px}
+.res-acts{display:flex;flex-direction:column;gap:.6rem;margin-top:1.3rem}
+
+/* ── MATCH RESULTS ── */
+.match-result{text-align:center;padding:2rem 0}
+.mr-time{font-size:3rem;font-family:'Playfair Display',serif;color:var(--sage-d)}
+.mr-sub{color:var(--tx3);font-size:.9rem;margin-bottom:1.5rem}
+.star-row{font-size:2.5rem;margin-bottom.5rem}
+
+/* ── CATEGORY CHIPS ── */
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px;color:#fff;margin-right:4px}
+
+/* ── NAV BAR ── */
+.nav-bar{display:flex;align-items:center;gap:.6rem;padding:.6rem 0;margin-bottom:.5rem}
+.nav-back{background:none;border:none;cursor:pointer;color:var(--sage-d);font-size:.88rem;font-family:inherit;display:flex;align-items:center;gap:.3rem;padding:6px 12px;border-radius:7px;transition:background .14s}
+.nav-back:hover{background:var(--bg2)}
+
+/* ── CONFETTI ── */
+canvas#cc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none}
+
+@media(max-width:580px){
+  .mode-grid{grid-template-columns:1fr}
+  .match-grid{grid-template-columns:1fr}
+  .match-col-hdr:last-child{display:none}
+  .card-scene{height:300px}
+  .card-front .qtext{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-hdr">
+    <div class="logo">🧠</div>
+    <h1>Theory Match</h1>
+    <p>Lock in the theorists, legal cases, and frameworks — three ways to drill until they stick.</p>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card" onclick="startMode('flashcard')">
+      <span class="icon">🃏</span>
+      <h3>Flashcards</h3>
+      <p>Flip to reveal who said what. Mark what you know and drill the rest.</p>
+      <div class="badge">Solo</div>
+    </div>
+    <div class="mode-card" onclick="startMode('match')">
+      <span class="icon">⚡</span>
+      <h3>Speed Match</h3>
+      <p>Race the clock — tap a concept then its match before time runs out.</p>
+      <div class="badge">Timed</div>
+    </div>
+    <div class="mode-card" onclick="startMode('quiz')">
+      <span class="icon">📝</span>
+      <h3>4-Choice Quiz</h3>
+      <p>NCLEX-style questions with rationale and memory pearls.</p>
+      <div class="badge">Quiz</div>
+    </div>
+    <div class="mode-card" onclick="startMode('blitz')">
+      <span class="icon">🔥</span>
+      <h3>Blitz Round</h3>
+      <p>See the clue — type the name. No multiple choice. Pure recall.</p>
+      <div class="badge">Hard</div>
+    </div>
+  </div>
+
+  <div class="cat-section">
+    <h3>📚 Categories <span style="font-size:.78rem;color:var(--tx3);font-weight:400">— choose what to study</span></h3>
+    <div class="cat-grid" id="cat-btns"></div>
+  </div>
+
+  <div class="start-row">
+    <div style="font-size:.83rem;color:var(--tx3);margin-bottom:.7rem" id="sel-count">Select categories above, then choose a mode.</div>
+  </div>
+</div>
+
+<!-- FLASHCARD -->
+<div id="flashcard" class="screen">
+  <div style="max-width:640px;margin:0 auto">
+    <div class="nav-bar">
+      <button class="nav-back" onclick="goHome()">← Home</button>
+      <div style="flex:1"></div>
+      <span id="fc-missed" style="font-size:.82rem;color:var(--er)"></span>
+    </div>
+    <div class="fc-top">
+      <h2 id="fc-title">Flashcards</h2>
+      <div class="fc-progress"><div class="fc-bar" id="fc-bar"></div></div>
+      <div class="fc-cnt" id="fc-cnt"></div>
+    </div>
+    <div class="card-scene" id="card-scene" onclick="flipCard()">
+      <div class="card-3d" id="card-3d">
+        <div class="card-face card-front">
+          <div class="cat-label" id="fc-cat"></div>
+          <div class="qtext" id="fc-q"></div>
+          <div class="hint">tap to reveal</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="a-label">Answer</div>
+          <div class="atext" id="fc-a"></div>
+          <div class="adesc" id="fc-desc"></div>
+        </div>
+      </div>
+    </div>
+    <div id="fc-knew-area" style="display:none">
+      <div class="fc-knew-lbl">Did you know it?</div>
+      <div class="fc-knew">
+        <button class="btn-knew btn-yes" onclick="fcMark(true)">✓ Got it</button>
+        <button class="btn-knew btn-no" onclick="fcMark(false)">✗ Still learning</button>
+        <button class="btn-knew btn-skip" onclick="fcSkip()">Skip →</button>
+      </div>
+    </div>
+    <div id="fc-flip-hint" style="text-align:center;margin-top:.8rem">
+      <button class="btn btn-s" onclick="flipCard()">Flip Card ↩</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH -->
+<div id="match" class="screen">
+  <div style="max-width:960px;margin:0 auto">
+    <div class="nav-bar">
+      <button class="nav-back" onclick="goHome()">← Home</button>
+    </div>
+    <div class="match-top">
+      <h2>Speed Match</h2>
+      <div class="timer-box" id="match-timer">—</div>
+      <button class="btn btn-s" style="font-size:.82rem;padding:6px 14px" onclick="resetMatch()">New Round</button>
+    </div>
+    <div class="match-subtitle" id="match-sub">Tap a concept on the left, then its match on the right.</div>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-hdr">Concept / Clue</div>
+        <div id="left-col"></div>
+      </div>
+      <div>
+        <div class="match-col-hdr">Theorist / Name</div>
+        <div id="right-col"></div>
+      </div>
+    </div>
+    <div class="match-score" id="match-score"></div>
+    <div id="match-result" class="match-result" style="display:none">
+      <div class="star-row" id="match-stars"></div>
+      <div class="mr-time" id="match-final-time"></div>
+      <div class="mr-sub" id="match-final-msg"></div>
+      <button class="btn btn-p" onclick="resetMatch()" style="margin-top:.8rem">Play Again</button>
+      <button class="btn btn-s" onclick="goHome()" style="margin-top:.5rem;margin-left:.5rem">Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div style="max-width:680px;margin:0 auto">
+    <div class="nav-bar">
+      <button class="nav-back" onclick="goHome()">← Home</button>
+    </div>
+    <div class="quiz-top">
+      <h2 id="quiz-title">Theory Quiz</h2>
+      <div class="fc-progress"><div class="fc-bar" id="quiz-bar"></div></div>
+      <div class="fc-cnt" id="quiz-cnt"></div>
+    </div>
+    <div class="qcard">
+      <div class="q-cat" id="q-cat"></div>
+      <div class="q-stem" id="q-stem"></div>
+      <div class="q-opts" id="q-opts"></div>
+      <div class="q-fb" id="q-fb">
+        <div class="fb-tit" id="fb-tit"></div>
+        <div class="fb-txt" id="fb-txt"></div>
+        <div class="fb-pearl" id="fb-pearl"></div>
+      </div>
+    </div>
+    <div class="q-nav">
+      <div class="q-streaks">Streak: <span id="streak-num">0</span> 🔥</div>
+      <button class="btn btn-p" id="q-next" onclick="nextQuiz()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLITZ -->
+<div id="blitz" class="screen">
+  <div style="max-width:580px;margin:0 auto">
+    <div class="nav-bar">
+      <button class="nav-back" onclick="goHome()">← Home</button>
+    </div>
+    <div class="fc-top">
+      <h2 id="blitz-title">Blitz Round</h2>
+      <div class="fc-progress"><div class="fc-bar" id="blitz-bar"></div></div>
+      <div class="fc-cnt" id="blitz-cnt"></div>
+    </div>
+    <div class="qcard" style="min-height:280px">
+      <div class="q-cat" id="blitz-cat"></div>
+      <div class="q-stem" id="blitz-q" style="font-size:1.1rem;margin-bottom:1.2rem"></div>
+      <input type="text" id="blitz-in" placeholder="Type your answer and press Enter…"
+        style="width:100%;padding:11px 14px;border:1.5px solid var(--bdr);border-radius:8px;font-size:.98rem;font-family:inherit;background:var(--bg);color:var(--tx);outline:none"
+        onkeydown="blitzKey(event)">
+      <div id="blitz-fb" style="margin-top:.9rem;display:none;padding:.9rem 1rem;border-radius:8px;font-size:.88rem;line-height:1.6"></div>
+      <div style="margin-top:.8rem;text-align:right">
+        <button class="btn btn-p" id="blitz-next" onclick="nextBlitz()" style="display:none">Next →</button>
+        <button class="btn btn-s" id="blitz-submit" onclick="submitBlitz()">Check ✓</button>
+      </div>
+    </div>
+    <div class="q-nav">
+      <div class="q-streaks">Correct: <span id="blitz-correct">0</span> / <span id="blitz-total-cnt">0</span></div>
+      <div style="font-size:.78rem;color:var(--tx3)">Fuzzy matching — abbreviations ok</div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div style="max-width:600px;margin:0 auto">
+    <div class="res-card">
+      <div class="res-icon" id="res-icon"></div>
+      <div class="res-pct" id="res-pct"></div>
+      <div class="res-lbl">Score</div>
+      <div class="res-msg" id="res-msg"></div>
+      <div class="res-stats" id="res-stats"></div>
+      <div id="missed-review" style="text-align:left;margin-top:1rem"></div>
+      <div class="res-acts">
+        <button class="btn btn-p btn-lg" onclick="retryMissed()" id="retry-btn">Retry Missed Items</button>
+        <button class="btn btn-s" onclick="goHome()">Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="cc"></canvas>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA — all cards
+// ═══════════════════════════════════════════
+// short = the abbreviated clue shown in Speed Match tiles
+const CATS = [
+  {id:'theorists', label:'🧠 Theorists & Theories', color:'var(--m1)'},
+  {id:'peplau',    label:'📖 Peplau Deep Dive',     color:'var(--m1)'},
+  {id:'sullivan',  label:'🤝 Sullivan',              color:'var(--m2)'},
+  {id:'cbt',       label:'💭 CBT / Beck / Linehan',  color:'var(--m3)'},
+  {id:'legal',     label:'⚖️ Legal Concepts',        color:'var(--m4)'},
+  {id:'cases',     label:'📜 Legal Cases & Laws',    color:'var(--m5)'},
+  {id:'defenses',  label:'🛡️ Defense Mechanisms',   color:'var(--m6)'},
+  {id:'erikson',   label:'🌱 Erikson Stages',        color:'var(--m2)'},
+];
+
+const CARDS = [
+// ── THEORISTS ──
+{cat:'theorists', short:'Mother of Psychiatric Nursing; 4-phase therapeutic relationship; 1952', q:'Mother of Psychiatric Nursing — developed the first theoretical framework for psychiatric nursing (1952)', a:'Hildegard Peplau', desc:'Interpersonal Relations in Nursing. Four phases: Orientation → Identification → Exploitation → Resolution.'},
+{cat:'theorists', short:'Interpersonal theory of psychiatry; anxiety is interpersonal; influenced Peplau; participant observer', q:'Interpersonal theory of PSYCHIATRY — personality develops entirely through relationships; anxiety is interpersonal in origin; influenced Peplau directly', a:'Harry Stack Sullivan', desc:"Participant observer concept. Self-system: good-me / bad-me / not-me. 'Psychiatry is the study of interpersonal relations.'"},
+{cat:'theorists', short:'Cognitive triad; CBT; automatic thoughts; cognitive distortions', q:"Cognitive triad — negative views of self, world, and future; developed CBT; automatic thoughts and cognitive distortions", a:'Aaron Beck', desc:"'I am worthless / The world is unfair / It will never get better.' Distortions: all-or-nothing, catastrophizing, mind reading, fortune telling."},
+{cat:'theorists', short:'DBT; biosocial theory of BPD; biological sensitivity + invalidating environment', q:'Developed DBT (Dialectical Behavior Therapy) — biosocial theory of BPD; biological emotional sensitivity + invalidating environment', a:'Marsha Linehan', desc:'DBT modules: Mindfulness, Distress Tolerance, Emotion Regulation, Interpersonal Effectiveness (MDIE). Dialectic = acceptance AND change.'},
+{cat:'theorists', short:'Hierarchy of needs; physiological → safety → love → esteem → self-actualization', q:'Hierarchy of needs — physiological, safety, love/belonging, esteem, self-actualization; self-actualization as the apex', a:'Abraham Maslow', desc:'Clinical use: prioritize from base up. Recovery model aligns with self-actualization — meaningful life.'},
+{cat:'theorists', short:'8 psychosocial stages across the lifespan; each has a developmental task and virtue', q:'Eight psychosocial stages across the lifespan — each with a developmental task, crisis, and virtue if resolved successfully', a:'Erik Erikson', desc:'Trust → Autonomy → Initiative → Industry → Identity → Intimacy → Generativity → Ego Integrity. Virtues: Hope, Will, Purpose, Competence, Fidelity, Love, Care, Wisdom.'},
+{cat:'theorists', short:'Id/ego/superego; conscious/preconscious/unconscious; defense mechanisms; psychosexual stages', q:'Structural model: id / ego / superego; topographical model: conscious / preconscious / unconscious; defense mechanisms; psychosexual stages', a:'Sigmund Freud', desc:'Id = pleasure principle. Ego = reality principle. Superego = moral conscience. Goal of psychoanalysis: make the unconscious conscious.'},
+{cat:'theorists', short:'Theory of Human Caring; transpersonal caring relationship; nursing is caring, not just curing', q:'Theory of Human Caring — transpersonal caring relationship; nursing is a human science of caring, not just curing', a:'Jean Watson', desc:"Ten Caritas Processes. The nurse-patient encounter is sacred — a moral and spiritual covenant. 'Caring is the essence of nursing.'"},
+{cat:'theorists', short:'Environmental theory; manipulate air, light, cleanliness to facilitate healing', q:"Environmental theory — nurse manipulates the environment (air, light, cleanliness, water) to facilitate the patient's own healing power", a:'Florence Nightingale', desc:'First nursing theorist. Environment = primary nursing tool. Groundwork for milieu therapy in psychiatric nursing.'},
+{cat:'theorists', short:'11 curative factors in group therapy; universality, altruism, instillation of hope', q:'Eleven curative factors in group therapy including universality, altruism, cohesiveness, instillation of hope, and corrective recapitulation of the primary family', a:'Irvin Yalom', desc:'Universality = the relief of discovering others share your experience. Most powerful early factor.'},
+{cat:'theorists', short:'Systematic desensitization; gradual exposure + relaxation for phobias — NOT Beck', q:'Systematic desensitization — gradual exposure to feared stimuli paired with relaxation; developed as a behavioral treatment for phobias', a:'Joseph Wolpe', desc:'NOT Aaron Beck. Wolpe = behavioral (desensitization). Beck = cognitive (CBT). Common NCLEX trap.'},
+{cat:'theorists', short:'5 stages of group: Forming → Storming → Norming → Performing → Adjourning', q:'Five stages of group development: Forming → Storming → Norming → Performing → Adjourning', a:'Bruce Tuckman', desc:'Storming is NORMAL and necessary. Leader holds the therapeutic frame during Storming.'},
+{cat:'theorists', short:'Operant conditioning; reinforcement & punishment; token economy', q:'Operant conditioning — behavior shaped by reinforcement and punishment; token economy in psychiatric milieu is based on this work', a:'B.F. Skinner', desc:'Positive reinforcement = adds something desirable. Token economy = real-world psychiatric application.'},
+{cat:'theorists', short:'Person-centered therapy; genuineness + empathy + unconditional positive regard', q:'Person-centered therapy — genuineness, empathy, and unconditional positive regard as the three core conditions for therapeutic growth', a:'Carl Rogers', desc:"GEP: Genuineness, Empathy, Positive regard. 'Psychological safety and freedom' facilitates growth."},
+
+// ── PEPLAU DEEP DIVE ──
+{cat:'peplau', short:'Phase 1 — initial meeting; trust, roles, identify concerns; therapeutic contract', q:'Peplau Phase 1 — initial meeting; establishing trust, clarifying roles, identifying the patient\'s primary concerns and needs', a:'Orientation', desc:'The therapeutic contract is established here. Nurse and patient are strangers. The nurse assesses and begins to understand the patient\'s presenting problem.'},
+{cat:'peplau', short:'Phase 2 — patient begins to identify with nurse; selectively responds to help', q:'Peplau Phase 2 — patient begins to identify with the nurse and selectively respond to offered help; problem begins to feel workable', a:'Identification', desc:'Patient starts to feel understood. May test the nurse\'s consistency. The working relationship begins to form.'},
+{cat:'peplau', short:'Phase 3 — patient makes FULL USE of all services; most active therapeutic work', q:'Peplau Phase 3 — patient makes FULL USE of all available services and the nurse-patient relationship to work toward goals', a:'Exploitation', desc:"NOT a negative term — means productive utilization. The most active therapeutic work happens here."},
+{cat:'peplau', short:'Phase 4 — goals achieved; relationship ends; patient moves toward independence', q:'Peplau Phase 4 — goals achieved; relationship ends; patient moves toward independence and termination', a:'Resolution', desc:'Healthy ending of the therapeutic relationship. Patient has internalized gains and is ready to function independently.'},
+{cat:'peplau', short:'Nursing Role — first contact; respectful, no assumptions; clean slate', q:'Peplau Nursing Role — first contact; greets the patient respectfully without assumptions; fresh start', a:'Stranger', desc:'The nurse approaches the patient as you would any stranger. No assumptions from prior interactions.'},
+{cat:'peplau', short:'Nursing Role — provides specific factual info about healthcare, medications, resources', q:'Peplau Nursing Role — provides specific factual information about healthcare, medications, or resources', a:'Resource Person', desc:'About facts, not processing experience. Different from the Counselor role.'},
+{cat:'peplau', short:'Nursing Role — helps patient learn from the current experience; builds knowledge', q:'Peplau Nursing Role — helps the patient understand and learn from the current experience; builds knowledge', a:'Teacher', desc:"Facilitates learning from experience. Helps the patient become their own expert."},
+{cat:'peplau', short:'Nursing Role — MOST IMPORTANT; helps patient find meaning in interpersonal experience', q:'Peplau Nursing Role — helps the patient understand, integrate, and find meaning in current interpersonal experiences', a:'Counselor', desc:"The MOST IMPORTANT Peplau role in psychiatric nursing. The heart of the therapeutic relationship — meaning-making, not advice-giving."},
+{cat:'peplau', short:'Nursing Role — patient projects past relationships onto nurse; nurse fills parental role temporarily', q:'Peplau Nursing Role — patient projects feelings from past relationships onto the nurse; nurse temporarily fills a parental or authority role', a:'Surrogate', desc:"The patient 'casts' the nurse in a familiar role. The nurse accepts temporarily, uses therapeutically, then helps patient differentiate."},
+{cat:'peplau', short:'Nursing Role — facilitates group process; directed democracy; community meetings', q:'Peplau Nursing Role — helps the patient participate actively in directed democracy; group process and collective decision-making', a:'Leader', desc:'Often used in group therapy and community meetings. Nurse facilitates, not dictates.'},
+
+// ── SULLIVAN ──
+{cat:'sullivan', short:'Therapist is an active participant, not outside observer — presence changes the relationship; Peplau borrowed this', q:'Sullivan\'s concept: the therapist is not an outside observer — they are an active participant who affects and is affected by the therapeutic relationship', a:'Participant Observer', desc:"Sullivan's revolutionary idea: objectivity is impossible — the therapist's presence changes the interaction. Peplau borrowed this directly for nursing."},
+{cat:'sullivan', short:'Self-system: experiences linked to approval and positive regard — "this is safe"', q:"Sullivan's self-system component: experiences associated with approval and positive regard from significant others — 'this is safe'", a:"Good-Me", desc:'Associated with reward, approval, and positive empathic responses from caregivers. Becomes the valued self-concept.'},
+{cat:'sullivan', short:'Self-system: experiences linked to mild anxiety and disapproval — "this feels risky"', q:"Sullivan's self-system component: experiences associated with mild-to-moderate anxiety and disapproval — 'this feels risky'", a:"Bad-Me", desc:'Associated with parental disapproval and anxiety. Accessible to awareness but uncomfortable.'},
+{cat:'sullivan', short:'Self-system: experiences so threatening they are completely dissociated — linked to psychosis', q:"Sullivan's self-system component: experiences so overwhelmingly anxiety-provoking they are completely dissociated — associated with psychosis and terror", a:"Not-Me", desc:"The dissociated part of experience. Sullivan believed schizophrenia involved flooding of 'not-me' material into awareness."},
+{cat:'sullivan', short:'Ages 9-12: first genuine love-like relationship with a same-sex peer; "the chum"', q:"Sullivan's developmental stage (ages 9-12): the first genuine love-like relationship with a same-sex peer; first time a person values another's wellbeing as much as their own", a:'Preadolescence / The Chum', desc:"Foundation for adult intimacy. Sullivan's most unique developmental concept — frequently tested."},
+{cat:'sullivan', short:'Interpersonal behaviors that reduce anxiety and protect self-esteem; Sullivan\'s version of defense mechanisms', q:'Sullivan: behaviors used by the self-system to reduce interpersonal anxiety and protect self-esteem; similar to Freud\'s defense mechanisms but interpersonal in origin', a:'Security Operations', desc:'Unlike Freud\'s intrapsychic defenses, these arise from and address INTERPERSONAL anxiety.'},
+{cat:'sullivan', short:'Failing to notice anxiety-provoking aspects of interpersonal situations — selective not-noticing', q:'Sullivan: failing to notice or register aspects of interpersonal situations that would produce anxiety — selective not-noticing', a:'Selective Inattention', desc:'A key security operation. The person genuinely does not register the anxiety-provoking element.'},
+
+// ── CBT / Beck / Linehan ──
+{cat:'cbt', short:'Beck: 3 negative schemas maintaining depression — self + world + future', q:'Beck\'s three negative schemas that maintain depression: negative view of self + negative view of world + negative view of future', a:'Cognitive Triad', desc:"Self: 'I am worthless.' World: 'Everything is against me.' Future: 'Nothing will ever improve.' These three interlocking schemas = hopelessness."},
+{cat:'cbt', short:'Negative self-critical thoughts that feel true without evidence; core CBT target', q:'Automatic thoughts — negative self-critical internal dialogues that arise spontaneously and feel true without evidence', a:'Aaron Beck / CBT', desc:"Core CBT target. Automatic thoughts feel factual but are distortions. CBT teaches patients to identify and challenge these."},
+{cat:'cbt', short:'Distortion: black-and-white thinking; "I either succeed perfectly or I\'m a total failure"', q:"CBT cognitive distortion: seeing everything as one extreme or the other — 'I either succeed perfectly or I'm a total failure'", a:'All-or-Nothing Thinking', desc:"Also called dichotomous thinking. No middle ground. Common in perfectionism, eating disorders, and depression."},
+{cat:'cbt', short:'Distortion: assuming you know others\' thoughts — "I know she thinks I\'m stupid"', q:"CBT cognitive distortion: assuming you know what others are thinking, usually negatively — 'I know she thinks I'm stupid'", a:'Mind Reading', desc:"No evidence needed — the patient is certain of the other's negative thoughts."},
+{cat:'cbt', short:'Distortion: assuming the worst outcome is inevitable; making a mountain out of a molehill', q:"CBT cognitive distortion: assuming the worst outcome is inevitable — 'This medication will definitely have the worst side effects'", a:'Catastrophizing', desc:"The anticipated disaster is treated as fact. Common in anxiety disorders."},
+{cat:'cbt', short:'BPD develops from biological emotional sensitivity + invalidating environment → no emotion regulation skills', q:'Linehan\'s theory: BPD develops from BIOLOGICAL emotional sensitivity + INVALIDATING ENVIRONMENT → failure to develop emotion regulation skills', a:'Biosocial Theory (Linehan)', desc:'Biology: heightened reactivity, slow return to baseline. Environment: emotions dismissed or punished. DBT addresses both.'},
+{cat:'cbt', short:'DBT module: ride out pain without making it worse; TIPP, ACCEPTS, IMPROVE', q:'DBT module focused on crisis survival — riding out emotional pain without making it worse; TIPP, ACCEPTS, IMPROVE skills', a:'Distress Tolerance', desc:"Not solving the problem — surviving it without self-destructing."},
+{cat:'cbt', short:'DBT module: identify, understand, and change emotional responses; opposite action', q:'DBT module focused on identifying, understanding, and changing emotional responses — opposite action, check the facts, problem solving', a:'Emotion Regulation', desc:"Change emotions by changing actions. Reduce vulnerability to intense emotions."},
+{cat:'cbt', short:'DBT module: the foundation — observe, describe, participate without judgment', q:'DBT module — the foundation of all other DBT skills; observing, describing, and participating without judgment', a:'Mindfulness', desc:"'What' skills: Observe, Describe, Participate. 'How' skills: Non-judgmentally, One-mindfully, Effectively."},
+{cat:'cbt', short:'DBT module: DEAR MAN, GIVE, FAST — ask for needs, say no, maintain self-respect', q:'DBT module — DEAR MAN, GIVE, FAST; asking for what you need, saying no, maintaining self-respect in relationships', a:'Interpersonal Effectiveness', desc:"DEAR MAN: Describe, Express, Assert, Reinforce, Mindful, Appear confident, Negotiate."},
+
+// ── LEGAL CONCEPTS ──
+{cat:'legal', short:'Duty to warn an identifiable victim of a credible threat — overrides confidentiality', q:'The legal and ethical obligation of mental health providers to warn an identifiable potential victim of a credible, serious threat made by a patient — overrides confidentiality', a:'Duty to Warn / Tarasoff Duty', desc:'Established by Tarasoff v. Regents of UC (1976). Must warn the victim AND notify law enforcement.'},
+{cat:'legal', short:'Intentional unconsented touching — covertly medicating a competent patient who refused', q:'Intentional touching of another person without consent — covertly medicating a competent patient or forcing a procedure they refused', a:'Battery', desc:'Intentional tort. Does NOT require intent to harm — only intentional unconsented touching.'},
+{cat:'legal', short:'Creating apprehension of harmful contact — threatening a patient with restraints', q:'Intentional act creating reasonable apprehension of harmful contact — threatening a patient with consequences or restraint', a:'Assault', desc:"No touching required — the threat itself is the tort."},
+{cat:'legal', short:'Unlawful restriction of movement without legal authority — holding voluntary patient without order', q:'Unlawful restriction of a patient\'s movement without legal authority or consent — holding a voluntary patient in a locked room without an order', a:'False Imprisonment', desc:'Intentional tort. Requires intentional act of confinement without legal authority.'},
+{cat:'legal', short:'Duty + Breach + Causation + Damages — all four required for professional negligence', q:'Four elements that must ALL be proven: duty + breach + causation + damages — the standard for professional negligence claims against nurses', a:'Malpractice (DBCD)', desc:'Duty, Breach, Causation, Damages. All four required.'},
+{cat:'legal', short:'Patient demonstrates understanding + appreciation + reasoning + communicating a consistent choice', q:'The patient demonstrates: understanding information + appreciating its application to their situation + reasoning through options + communicating a consistent choice', a:'Decision-Making Capacity', desc:"Clinical determination — can fluctuate. Capacity ≠ competence (competence = court determination)."},
+{cat:'legal', short:'Extra-strict federal confidentiality for SUD records — stricter than HIPAA', q:'Federally mandated extra confidentiality protections for substance use disorder treatment records — stricter than HIPAA; cannot disclose even to treating providers without specific consent', a:'42 CFR Part 2', desc:'Reason: historically, SUD record disclosure caused legal consequences that deterred treatment-seeking.'},
+{cat:'legal', short:'Reasonable suspicion — not certainty — is the reporting standard; all 50 states; all healthcare providers', q:'Reporting based on REASONABLE SUSPICION — not certainty, not direct witnessing — is the legal standard for all healthcare providers in all 50 states', a:'Mandatory Reporting (Child Abuse)', desc:'Good faith immunity protects reporters. Must reach CPS or law enforcement directly — not just a supervisor.'},
+{cat:'legal', short:'CMS: adult orders max 4 hrs; cannot be PRN; face-to-face eval within 1 hour', q:'CMS maximum time-limited order durations for restraints: adults 4 hours, ages 9-17 two hours, under 9 one hour — cannot be written PRN', a:'Restraint Order Requirements', desc:'Face-to-face physician/LIP evaluation WITHIN 1 HOUR. Monitor every 15 minutes. Never punitive.'},
+
+// ── LEGAL CASES & LAWS ──
+{cat:'cases', short:'1999 Supreme Court: unnecessary institutionalization = ADA discrimination; must provide community services', q:'1999 Supreme Court ruling: unjustified institutionalization of people with mental illness constitutes discrimination under the ADA — states must provide community-based services', a:'Olmstead v. L.C.', desc:'Required states to develop "Most Integrated Setting" plans. Legal basis for community mental health rights.'},
+{cat:'cases', short:'1976 California case: duty to warn identifiable third parties of credible threats; Tatiana Tarasoff', q:'1976 California Supreme Court case establishing the duty to warn identifiable third parties of credible threats — therapist must protect potential victims even at the cost of confidentiality', a:'Tarasoff v. Regents of UC', desc:"'Protective privilege ends where public peril begins.' Named for Tatiana Tarasoff."},
+{cat:'cases', short:'1963 JFK legislation creating community mental health centers; launched deinstitutionalization', q:'1963 federal legislation that created a network of community-based psychiatric centers to replace large state hospitals — launched the deinstitutionalization movement', a:'Community Mental Health Act (1963 / JFK)', desc:'Created CMHCs. Promised a community alternative to state hospitals.'},
+{cat:'cases', short:'2008 law: mental health benefits must be covered no more restrictively than medical/surgical benefits', q:'2008 federal law requiring that mental health and substance use disorder benefits be covered no more restrictively than medical/surgical benefits by insurance plans', a:'Mental Health Parity and Addiction Equity Act', desc:'Eliminated different cost-sharing and visit limits for mental health vs. medical conditions.'},
+{cat:'cases', short:'Extra-strict federal SUD record confidentiality; cannot disclose without specific written consent', q:'Federal regulation providing extra confidentiality protections for substance use disorder treatment records — stricter than HIPAA — cannot disclose without specific written consent', a:'42 CFR Part 2', desc:'Motivated by the goal of encouraging treatment-seeking by protecting SUD patients from consequences of disclosure.'},
+{cat:'cases', short:'DSM-5: APA diagnostic manual; categorical symptom-based system for mental disorders', q:'The APA diagnostic manual used by all psychiatric providers — categorical system of mental disorders based on symptom clusters, duration, and functional impairment', a:'DSM-5 (Diagnostic and Statistical Manual)', desc:'Published by the American Psychiatric Association. Used for diagnosis, insurance billing, research.'},
+{cat:'cases', short:'Massachusetts: emergency involuntary hold; up to 72 hours for evaluation; danger to self/others/unable to care for self', q:'Massachusetts emergency involuntary psychiatric hold — allows qualified clinicians to transport a person for evaluation for up to 72 hours', a:'Section 12 (Massachusetts)', desc:'Section 12a = transport order. Section 12b = facility evaluation hold (up to 3 business days).'},
+
+// ── DEFENSE MECHANISMS ──
+{cat:'defenses', short:'Unconsciously forgetting threatening memories or impulses — the foundation defense', q:'Unconsciously pushing threatening memories, feelings, or impulses out of awareness — forgetting trauma without trying to', a:'Repression', desc:'The foundational defense mechanism. Unconscious — not a choice. Material continues to influence behavior from the unconscious.'},
+{cat:'defenses', short:'Attributing own unacceptable feelings to someone else — "You\'re the angry one, not me"', q:'Attributing one\'s own unacceptable feelings or impulses to someone else — "You\'re the one who\'s angry, not me"', a:'Projection', desc:"Common in paranoid presentations. The feeling belongs to the patient but is located in the other person."},
+{cat:'defenses', short:'Refusing to acknowledge a painful reality — "I don\'t have a drinking problem"', q:'Refusing to acknowledge a painful reality — "I don\'t have a drinking problem"', a:'Denial', desc:"Very common in substance use disorders. Not lying — the person genuinely cannot process the reality."},
+{cat:'defenses', short:'Providing logical explanations for behavior driven by unconscious motives — making excuses', q:'Providing logical, rational explanations for behavior that is actually driven by unconscious motives — making excuses that sound reasonable', a:'Rationalization', desc:"'I only drink because of work stress.' The explanation sounds logical but avoids the real driver."},
+{cat:'defenses', short:'Acting the OPPOSITE of true unconscious feelings — excessive kindness toward someone you hate', q:'Behaving in a way that is the exact OPPOSITE of one\'s true unconscious feelings — being excessively kind to someone you unconsciously hate', a:'Reaction Formation', desc:"Excessive, performative behavior that is the opposite of the unconscious feeling. 'I love everyone!'"},
+{cat:'defenses', short:'Redirecting drives toward socially acceptable activities — the HEALTHIEST defense mechanism', q:'Redirecting instinctual drives or unacceptable impulses toward socially acceptable, constructive activities', a:'Sublimation', desc:"The HEALTHIEST defense mechanism. Aggression → competitive sports. The basis of civilization per Freud."},
+{cat:'defenses', short:'Reverting to earlier developmental behavior under overwhelming stress — unconscious, not a choice', q:'Reverting to behaviors or emotional responses from an earlier developmental stage in response to overwhelming stress', a:'Regression', desc:'Unconscious — not a choice. Adults become childlike in acute crises or hospitalization.'},
+{cat:'defenses', short:'Redirecting emotion from the real target to a safer substitute — boss anger → family yelling', q:'Redirecting emotions from the real target (often threatening) to a safer, less threatening person or object', a:'Displacement', desc:"Anger at boss → yelling at family. The emotion is real — the target is displaced. Common on inpatient units."},
+{cat:'defenses', short:'Separating thought from emotion — discussing trauma intellectually with no emotional response', q:'Separating a thought from its associated emotional content — discussing trauma intellectually without any emotional response', a:'Intellectualization', desc:"Protective but prevents emotional processing. Common in healthcare providers discussing death clinically."},
+{cat:'defenses', short:'Withdrawing emotional investment to avoid pain — present physically but emotionally unavailable', q:'Withdrawing from emotional investment in people or situations to avoid potential pain or disappointment', a:'Isolation / Withdrawal', desc:'Common in depression and trauma. Therapeutic response: consistent, warm, non-demanding presence.'},
+
+// ── ERIKSON STAGES ──
+{cat:'erikson', short:'Birth–18 months: can I trust the world? Virtue: Hope', q:'Erikson Stage 1 — Birth to 18 months — developmental task: can I trust the world and the people in it?', a:'Trust vs. Mistrust → Virtue: Hope', desc:'Responsive caregivers produce trust. Inconsistent caregivers produce mistrust. Foundation for all future relationships.'},
+{cat:'erikson', short:'18 months–3 years: can I act independently? Virtue: Will', q:'Erikson Stage 2 — 18 months to 3 years — developmental task: can I act independently and make my own choices?', a:'Autonomy vs. Shame & Doubt → Virtue: Will', desc:'Successful = confidence in own choices. Unsuccessful = shame and self-doubt. Relevant to OCD and control issues.'},
+{cat:'erikson', short:'3–6 years: can I take initiative without guilt? Virtue: Purpose', q:'Erikson Stage 3 — 3 to 6 years — developmental task: can I take initiative and try new things without feeling guilty?', a:'Initiative vs. Guilt → Virtue: Purpose', desc:"Children encouraged to explore develop purpose. Children criticized for 'bothering' develop excessive guilt."},
+{cat:'erikson', short:'6–12 years: can I develop competence through learning? Virtue: Competence', q:'Erikson Stage 4 — 6 to 12 years — developmental task: can I develop competence through learning and working?', a:'Industry vs. Inferiority → Virtue: Competence', desc:'Mastering skills builds competence. Repeated failure produces inferiority. Relevant to learning disabilities.'},
+{cat:'erikson', short:'12–18 years: who am I and where am I going? Virtue: Fidelity', q:'Erikson Stage 5 — 12 to 18 years — developmental task: who am I and where am I going?', a:'Identity vs. Role Confusion → Virtue: Fidelity', desc:'Successful = stable sense of self. Unsuccessful = role confusion. Relevant to eating disorders and BPD.'},
+{cat:'erikson', short:'18–40 years: can I form deep committed relationships? Virtue: Love', q:'Erikson Stage 6 — 18 to 40 years — developmental task: can I form deep, committed relationships?', a:'Intimacy vs. Isolation → Virtue: Love', desc:'Successful = capacity for intimacy. Unsuccessful = emotional isolation. Relevant to BPD and attachment disorders.'},
+{cat:'erikson', short:'40–65 years: am I contributing something meaningful? Virtue: Care', q:'Erikson Stage 7 — 40 to 65 years — developmental task: am I contributing something meaningful to the world?', a:'Generativity vs. Stagnation → Virtue: Care', desc:"Contributing to the next generation. Stagnation = self-absorption. Middle-age depression often involves stagnation."},
+{cat:'erikson', short:'65+ years: did my life have meaning? Virtue: Wisdom', q:'Erikson Stage 8 — 65+ years — developmental task: did my life have meaning and value?', a:'Ego Integrity vs. Despair → Virtue: Wisdom', desc:'Integrity = acceptance and wisdom. Despair = regret and fear of death. Relevant to late-life depression.'},
+];
+
+// ── QUIZ DATA ──
+const QUIZ_CARDS = [
+  {cat:'theorists', stem:"Which theorist is credited with founding psychiatric nursing theory and developing the concept of the nurse-patient therapeutic relationship in 'Interpersonal Relations in Nursing' (1952)?",
+   opts:['Carl Rogers','Harry Stack Sullivan','Hildegard Peplau','Jean Watson'], ans:2,
+   rat:"Hildegard Peplau published 'Interpersonal Relations in Nursing' in 1952 — the first systematic theoretical framework for psychiatric nursing. She drew heavily from Sullivan's interpersonal psychiatry and applied it to nursing.",
+   pearl:"Peplau mnemonic: PEPLAU = Phases (4), Eleven roles wait — actually SIX roles, and her book year 1952. She is THE mother of psychiatric nursing."},
+  {cat:'theorists', stem:"Sullivan's interpersonal theory differs from Freud's psychoanalytic theory PRIMARILY in which way?",
+   opts:['Sullivan focuses on unconscious conflicts; Freud focuses on interpersonal relationships','Sullivan locates the origin of mental illness in interpersonal relationships; Freud locates it in intrapsychic conflict between id, ego, and superego','Sullivan developed cognitive restructuring techniques; Freud developed systematic desensitization','Sullivan and Freud had identical theoretical frameworks'],
+   ans:1, rat:"Sullivan's revolutionary departure from Freud: mental illness is INTERPERSONAL, not intrapsychic. Freud's conflicts are internal (id vs. superego). Sullivan's anxiety comes from interpersonal relationships — especially feared disapproval from significant others.",
+   pearl:"Sullivan vs. Freud for the exam: SULLIVAN = interpersonal (outside-in). FREUD = intrapsychic (inside). SULLIVAN influenced PEPLAU. FREUD influenced most psychodynamic therapies. The participant observer concept is SULLIVAN's — therapist is part of the relationship."},
+  {cat:'cbt', stem:"Beck's cognitive triad describes three negative schemas that MAINTAIN depression. Which correctly identifies all three?",
+   opts:['Negative views of self, others, and the past','Negative views of self, the world, and the future','Negative views of the body, sleep, and appetite','Negative views of self, family relationships, and employment'],
+   ans:1, rat:"Beck's cognitive triad: (1) Self ('I am worthless'), (2) World/environment ('Everything is unfair and defeating'), (3) Future ('Nothing will ever improve'). Hopelessness is the most dangerous element — it directly predicts suicide risk.",
+   pearl:"Common trap: the triad is Self, World, FUTURE — NOT the past. The past experiences CAUSED the schemas, but the cognitive triad itself is about the present view of self, world, and the anticipated FUTURE."},
+  {cat:'cbt', stem:"Systematic desensitization — gradual exposure to feared stimuli paired with relaxation to extinguish anxiety — was developed by which theorist?",
+   opts:['Aaron Beck','B.F. Skinner','Joseph Wolpe','Marsha Linehan'],
+   ans:2, rat:"Joseph Wolpe developed systematic desensitization in the 1950s as a behavioral treatment for phobias. This is the single most common NCLEX theory-attribution trap: WOLPE = behavioral desensitization. BECK = cognitive therapy. They are not interchangeable.",
+   pearl:"Behavioral therapy map: WOLPE = systematic desensitization. SKINNER = operant conditioning, token economy. PAVLOV = classical conditioning (basis of all behavioral therapy). BECK = cognitive (thoughts). LINEHAN = cognitive + behavioral + acceptance (DBT)."},
+  {cat:'legal', stem:"A patient takes their MAOI (phenelzine) and tells their therapist they plan to kill their coworker at a specific time tomorrow. The therapist's legal and ethical obligation is BEST described as:",
+   opts:['Maintain confidentiality — this is protected therapeutic communication','Notify the patient\'s family only','Warn the identifiable potential victim AND notify law enforcement','Document the threat and discuss it at the next team meeting'],
+   ans:2, rat:"Tarasoff v. Regents of UC (1976) established the Duty to Warn: when a patient makes a specific, credible threat against an identifiable person, confidentiality is overridden. The clinician must warn the victim AND notify law enforcement. Both steps are required.",
+   pearl:"Tarasoff criteria for triggering duty to warn: (1) SPECIFIC threat (not vague), (2) CREDIBLE (the patient has intent and possibly means), (3) IDENTIFIABLE victim (a named or clearly identifiable person). Vague 'I want to hurt someone' does NOT trigger Tarasoff. Specific 'I am going to kill John Smith tomorrow' DOES."},
+  {cat:'cases', stem:"The Olmstead Decision (1999) established which landmark principle in psychiatric care?",
+   opts:['Psychiatric patients may be held indefinitely without judicial review if they are a danger to others','Unnecessary institutionalization of people with mental illness constitutes unlawful discrimination under the ADA, and states must provide community-based services','All psychiatric patients must be treated exclusively in community settings','Insurance companies must provide unlimited mental health coverage'],
+   ans:1, rat:"Olmstead v. L.C. (1999): The Supreme Court ruled that unjustified institutionalization violates the ADA's integration mandate. States must provide services in the MOST INTEGRATED SETTING appropriate when: professionals agree community placement is appropriate, the person does not oppose it, and resources allow.",
+   pearl:"Olmstead = 'Most Integrated Setting' mandate. This is the legal basis for: community mental health centers, assertive community treatment (ACT), supported housing, and the principle that inpatient should be the LAST resort, not the default. Nursing application: always advocate for the least restrictive appropriate level of care."},
+  {cat:'defenses', stem:"A patient with alcohol use disorder tells the nurse: 'I only drink because of my high-pressure job — if they gave me better assignments, I wouldn't need to drink.' This BEST illustrates which defense mechanism?",
+   opts:['Projection','Rationalization','Sublimation','Reaction formation'],
+   ans:1, rat:"Rationalization: providing logical, plausible explanations for behavior that is actually driven by unconscious motives. The explanation sounds reasonable but avoids confronting the real driver (addiction). The patient is not consciously lying — they genuinely believe the rationalization.",
+   pearl:"Rationalization vs. Projection distinction: RATIONALIZATION = 'I have a good reason for doing this' (justification). PROJECTION = 'It's not my feeling/impulse — it's yours' (attribution to another). Both are unconscious. Both are very common in patients with addiction and personality disorders."},
+  {cat:'defenses', stem:"A nurse notes that a patient, when asked about a recent traumatic accident, describes every medical detail in a calm, analytical tone with no visible emotion. This MOST likely represents:",
+   opts:['Suppression','Sublimation','Intellectualization','Reaction formation'],
+   ans:2, rat:"Intellectualization: separating the cognitive content of an experience from its emotional content. The person can discuss the facts — even painful facts — without accessing the associated emotion. Protects from being overwhelmed but prevents emotional processing.",
+   pearl:"Intellectualization vs. Suppression: INTELLECTUALIZATION = unconscious separation of thought and feeling. SUPPRESSION = conscious, deliberate pushing aside of a feeling ('I'll deal with that later'). Suppression is a healthy mature defense. Intellectualization is unconscious and can prevent healing from trauma."},
+  {cat:'erikson', stem:"A 16-year-old patient is hospitalized for a suicide attempt. He tells the nurse: 'I don't know who I am or what I believe in anymore — I feel completely lost.' This MOST closely reflects a crisis in which Erikson stage?",
+   opts:['Intimacy vs. Isolation','Industry vs. Inferiority','Identity vs. Role Confusion','Trust vs. Mistrust'],
+   ans:2, rat:"Identity vs. Role Confusion (ages 12-18): the adolescent's developmental task is forming a stable personal identity — values, beliefs, goals, and sense of self. 'I don't know who I am' is the exact language of identity crisis. Relevant to adolescent depression, eating disorders, and substance use.",
+   pearl:"Erikson identity crisis and psychiatric presentations: Identity vs. Role Confusion = adolescent psychiatric admissions, eating disorders, substance use, BPD features. Intimacy vs. Isolation = young adult relational difficulties, BPD in adults. The nurse asks: 'What developmental task is this patient struggling with?' — it guides nursing interventions."},
+  {cat:'erikson', stem:"A 72-year-old patient with terminal cancer tells the nurse: 'I did the best I could with what I had — I have no regrets. I'm at peace.' This statement reflects successful resolution of which Erikson stage?",
+   opts:['Generativity vs. Stagnation','Intimacy vs. Isolation','Ego Integrity vs. Despair','Identity vs. Role Confusion'],
+   ans:2, rat:"Ego Integrity vs. Despair (65+): successful resolution = acceptance and wisdom — looking back on life with satisfaction. The virtue is WISDOM. The patient's statement ('I did the best I could — I'm at peace') is a textbook example of ego integrity.",
+   pearl:"Ego Integrity vs. Despair — the final stage. INTEGRITY = peace, acceptance, wisdom, readiness for death. DESPAIR = regret, bitterness, fear of death, sense of wasted time. Nursing application: life review therapy for older adults supports ego integrity development. Asking 'Tell me about your life' is therapeutic, not just social."},
+  {cat:'peplau', stem:"A patient who was recently admitted is exploring personal problems and expressing strong emotions with the nurse. The nurse facilitates therapeutic discussion and actively helps the patient work toward stated goals. This describes which Peplau phase?",
+   opts:['Orientation','Identification','Exploitation','Resolution'],
+   ans:2, rat:"Exploitation (Phase 3): the patient makes full, productive use of all available services and the nurse-patient relationship. This is the most active therapeutic phase — goals are being actively worked on. NOT a negative term — it means full, productive utilization of the therapeutic relationship.",
+   pearl:"Peplau trap: EXPLOITATION sounds negative — it is not. It means the patient is fully utilizing the therapeutic relationship and available services. Contrast: ORIENTATION (meeting/contracting), IDENTIFICATION (patient begins to engage selectively), EXPLOITATION (full engagement and work), RESOLUTION (goals met, healthy ending)."},
+  {cat:'peplau', stem:"Which Peplau nursing role is described as the MOST important and most frequently used in psychiatric nursing — helping the patient understand, integrate, and find meaning in their current interpersonal experience?",
+   opts:['Resource Person','Stranger','Counselor','Leader'],
+   ans:2, rat:"The Counselor role is the heart of Peplau's psychiatric nursing practice. Unlike the Resource Person (factual information) or Teacher (learning from experience), the Counselor role involves helping patients understand the meaning of their current experience and integrate it therapeutically.",
+   pearl:"Peplau role hierarchy by importance in psychiatric nursing: COUNSELOR > Teacher > Resource Person > Leader > Surrogate > Stranger. The Counselor role = the therapeutic relationship itself. Every conversation, every interaction in psychiatric nursing is an exercise of the Counselor role."},
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let selectedCats = new Set(['theorists','legal']);
+let currentMode = null;
+let fcDeck = [], fcIdx = 0, fcFlipped = false, fcMissed = [], fcKnown = 0;
+let matchLeft = [], matchRight = [], matchSel = null, matchSide = null;
+let matchCorrect = 0, matchTotal = 0, matchTimer = null, matchSeconds = 0;
+let quizDeck = [], quizIdx = 0, quizAnswered = false, streak = 0, quizCorrect = 0;
+let blitzDeck = [], blitzIdx = 0, blitzCorrect = 0, blitzAnswered = false;
+let missedCards = [];
+
+// ═══════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════
+function initHome(){
+  const cb = document.getElementById('cat-btns');
+  cb.innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (selectedCats.has(c.id) ? ' active' : '');
+    b.textContent = c.label;
+    b.onclick = () => toggleCat(c.id, b);
+    cb.appendChild(b);
+  });
+  updateSelCount();
+}
+function toggleCat(id, btn){
+  if(selectedCats.has(id)){ selectedCats.delete(id); btn.classList.remove('active'); }
+  else { selectedCats.add(id); btn.classList.add('active'); }
+  updateSelCount();
+}
+function updateSelCount(){
+  const n = getSelectedCards().length;
+  const q = getSelectedQuiz().length;
+  document.getElementById('sel-count').textContent = `${n} flashcards · ${q} quiz questions selected — choose a mode above.`;
+}
+function getSelectedCards(){
+  return CARDS.filter(c => selectedCats.has(c.cat));
+}
+function getSelectedQuiz(){
+  return QUIZ_CARDS.filter(c => selectedCats.has(c.cat));
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){
+  clearInterval(matchTimer);
+  showScreen('home');
+  initHome();
+}
+function startMode(mode){
+  currentMode = mode;
+  if(mode === 'flashcard') initFlashcard();
+  else if(mode === 'match') initMatch();
+  else if(mode === 'quiz') initQuiz();
+  else if(mode === 'blitz') initBlitz();
+}
+
+// ═══════════════════════════════════════════
+// FLASHCARD MODE
+// ═══════════════════════════════════════════
+function shuffle(arr){ return [...arr].sort(() => Math.random() - .5); }
+
+function initFlashcard(deck){
+  fcDeck = shuffle(deck || getSelectedCards());
+  if(!fcDeck.length){ alert('No cards in selected categories.'); return; }
+  fcIdx = 0; fcFlipped = false; fcMissed = []; fcKnown = 0;
+  showScreen('flashcard');
+  renderFC();
+}
+function renderFC(){
+  if(fcIdx >= fcDeck.length){ showFCResults(); return; }
+  const c = fcDeck[fcIdx];
+  const card3d = document.getElementById('card-3d');
+  card3d.classList.remove('flipped');
+  fcFlipped = false;
+  document.getElementById('fc-q').textContent = c.q;
+  document.getElementById('fc-a').textContent = c.a;
+  document.getElementById('fc-desc').textContent = c.desc || '';
+  const catObj = CATS.find(x => x.id === c.cat) || {label: c.cat};
+  document.getElementById('fc-cat').textContent = catObj.label.replace(/^.+?\s/,'');
+  document.getElementById('fc-bar').style.width = (fcIdx/fcDeck.length*100) + '%';
+  document.getElementById('fc-cnt').textContent = `${fcIdx+1} / ${fcDeck.length}`;
+  document.getElementById('fc-knew-area').style.display = 'none';
+  document.getElementById('fc-flip-hint').style.display = 'block';
+  document.getElementById('fc-missed').textContent = fcMissed.length ? `${fcMissed.length} to review` : '';
+}
+function flipCard(){
+  const card3d = document.getElementById('card-3d');
+  fcFlipped = !fcFlipped;
+  card3d.classList.toggle('flipped', fcFlipped);
+  document.getElementById('fc-knew-area').style.display = fcFlipped ? 'block' : 'none';
+  document.getElementById('fc-flip-hint').style.display = fcFlipped ? 'none' : 'block';
+}
+function fcMark(knew){
+  if(!knew) fcMissed.push(fcDeck[fcIdx]);
+  else fcKnown++;
+  fcIdx++;
+  renderFC();
+}
+function fcSkip(){ fcIdx++; renderFC(); }
+function showFCResults(){
+  const total = fcDeck.length, pct = Math.round(fcKnown/total*100);
+  showResults({
+    mode:'flashcard', correct:fcKnown, total, pct,
+    missed: fcMissed,
+    msg: pct >= 80 ? "You're locking these in! 🌿" : pct >= 60 ? "Making good progress — keep drilling the missed ones." : "Keep going — repetition is how it sticks."
+  });
+}
+
+// ═══════════════════════════════════════════
+// MATCH MODE
+// ═══════════════════════════════════════════
+function initMatch(){
+  const pool = shuffle(getSelectedCards()).slice(0, 6);
+  if(pool.length < 4){ alert('Need at least 4 cards. Select more categories.'); return; }
+  matchTotal = pool.length;
+  matchCorrect = 0;
+  matchSel = null; matchSide = null;
+  matchLeft = shuffle(pool.map((c,i) => ({...c, uid:i, matched:false})));
+  matchRight = shuffle(pool.map((c,i) => ({...c, uid:i, matched:false})));
+  matchSeconds = 0;
+  clearInterval(matchTimer);
+  matchTimer = setInterval(() => { matchSeconds++; updateMatchTimer(); }, 1000);
+  showScreen('match');
+  document.getElementById('match-result').style.display = 'none';
+  document.getElementById('match-score').style.display = 'flex';
+  renderMatch();
+  updateMatchTimer();
+}
+function updateMatchTimer(){
+  const el = document.getElementById('match-timer');
+  const m = Math.floor(matchSeconds/60), s = matchSeconds%60;
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.classList.toggle('warn', matchSeconds > 120);
+}
+function renderMatch(){
+  const lc = document.getElementById('left-col');
+  const rc = document.getElementById('right-col');
+  lc.innerHTML = ''; rc.innerHTML = '';
+  matchLeft.forEach(c => {
+    const t = document.createElement('div');
+    t.className = 'mtile' + (c.matched ? ' matched' : '');
+    t.textContent = c.short || c.q;
+    if(!c.matched) t.onclick = () => selectMatch(c.uid, 'left', t);
+    t.dataset.uid = c.uid;
+    t.dataset.side = 'left';
+    lc.appendChild(t);
+  });
+  matchRight.forEach(c => {
+    const t = document.createElement('div');
+    t.className = 'mtile' + (c.matched ? ' matched' : '');
+    t.textContent = c.a;
+    if(!c.matched) t.onclick = () => selectMatch(c.uid, 'right', t);
+    t.dataset.uid = c.uid;
+    t.dataset.side = 'right';
+    rc.appendChild(t);
+  });
+  document.getElementById('match-score').textContent = `Matched: ${matchCorrect} / ${matchTotal}`;
+}
+function selectMatch(uid, side, el){
+  if(matchSel === null){
+    matchSel = uid; matchSide = side;
+    el.classList.add('selected');
+  } else {
+    if(matchSide === side){ // same side — reselect
+      document.querySelectorAll('.mtile.selected').forEach(t => t.classList.remove('selected'));
+      matchSel = uid; matchSide = side;
+      el.classList.add('selected');
+      return;
+    }
+    // check match
+    if(matchSel === uid){
+      // correct!
+      matchLeft.find(c=>c.uid===uid).matched = true;
+      matchRight.find(c=>c.uid===uid).matched = true;
+      matchCorrect++;
+      renderMatch();
+      if(matchCorrect === matchTotal){ endMatch(); }
+    } else {
+      // wrong — flash red
+      document.querySelectorAll('.mtile.selected').forEach(t => { t.classList.remove('selected'); t.classList.add('wrong-flash'); setTimeout(()=>t.classList.remove('wrong-flash'),400); });
+      el.classList.add('wrong-flash'); setTimeout(()=>el.classList.remove('wrong-flash'),400);
+    }
+    matchSel = null; matchSide = null;
+  }
+}
+function endMatch(){
+  clearInterval(matchTimer);
+  const m = Math.floor(matchSeconds/60), s = matchSeconds%60;
+  const timeStr = `${m}:${s.toString().padStart(2,'0')}`;
+  let stars = matchSeconds < 30 ? '⭐⭐⭐' : matchSeconds < 60 ? '⭐⭐' : '⭐';
+  let msg = matchSeconds < 30 ? 'Lightning fast! These are locked in.' : matchSeconds < 60 ? 'Great work! Keep drilling for speed.' : 'All correct! Speed comes with practice.';
+  document.getElementById('match-score').style.display = 'none';
+  document.getElementById('match-result').style.display = 'block';
+  document.getElementById('match-stars').textContent = stars;
+  document.getElementById('match-final-time').textContent = timeStr;
+  document.getElementById('match-final-msg').textContent = msg;
+  if(matchSeconds < 45) confetti();
+}
+function resetMatch(){ initMatch(); }
+
+// ═══════════════════════════════════════════
+// QUIZ MODE
+// ═══════════════════════════════════════════
+function initQuiz(deck){
+  quizDeck = shuffle(deck || getSelectedQuiz());
+  if(!quizDeck.length){ alert('No quiz questions in selected categories. Try selecting more categories.'); return; }
+  quizIdx = 0; quizAnswered = false; streak = 0; quizCorrect = 0;
+  showScreen('quiz');
+  renderQuiz();
+}
+function renderQuiz(){
+  if(quizIdx >= quizDeck.length){ showQuizResults(); return; }
+  const q = quizDeck[quizIdx];
+  quizAnswered = false;
+  document.getElementById('quiz-bar').style.width = (quizIdx/quizDeck.length*100)+'%';
+  document.getElementById('quiz-cnt').textContent = `${quizIdx+1} / ${quizDeck.length}`;
+  const catObj = CATS.find(x => x.id === q.cat) || {label:q.cat};
+  document.getElementById('q-cat').textContent = catObj.label.replace(/^.+?\s/,'');
+  document.getElementById('q-stem').textContent = q.stem;
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((o,i) => {
+    const div = document.createElement('div');
+    div.className = 'q-opt';
+    div.innerHTML = `<div class="oltr">${letters[i]}</div><div class="otxt">${o}</div>`;
+    div.onclick = () => answerQuiz(i, div, q);
+    opts.appendChild(div);
+  });
+  const fb = document.getElementById('q-fb');
+  fb.className = 'q-fb'; fb.style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  document.getElementById('streak-num').textContent = streak;
+}
+function answerQuiz(i, el, q){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const opts = document.querySelectorAll('.q-opt');
+  opts.forEach(o => { o.classList.add('dis'); o.onclick = null; });
+  const fb = document.getElementById('q-fb');
+  if(i === q.ans){
+    el.classList.add('corr');
+    opts[q.ans].classList.add('corr');
+    streak++; quizCorrect++;
+    fb.className = 'q-fb show c';
+    document.getElementById('fb-tit').textContent = '✓ Correct!';
+  } else {
+    el.classList.add('wrng');
+    opts[q.ans].classList.add('corr');
+    streak = 0;
+    missedCards.push(q);
+    fb.className = 'q-fb show w';
+    document.getElementById('fb-tit').textContent = `✗ The answer is: ${q.opts[q.ans]}`;
+  }
+  document.getElementById('fb-txt').textContent = q.rat;
+  document.getElementById('fb-pearl').textContent = '💡 ' + q.pearl;
+  fb.style.display = 'block';
+  document.getElementById('q-next').style.display = 'inline-block';
+  document.getElementById('streak-num').textContent = streak;
+}
+function nextQuiz(){ quizIdx++; renderQuiz(); }
+function showQuizResults(){
+  const pct = Math.round(quizCorrect/quizDeck.length*100);
+  showResults({
+    mode:'quiz', correct:quizCorrect, total:quizDeck.length, pct,
+    missed: missedCards,
+    msg: pct >= 90 ? "Outstanding — these theorists are yours! 🌿" : pct >= 73 ? "Solid pass! Keep reviewing the missed ones." : "Keep drilling — repetition locks it in."
+  });
+}
+
+// ═══════════════════════════════════════════
+// BLITZ MODE
+// ═══════════════════════════════════════════
+function initBlitz(deck){
+  blitzDeck = shuffle(deck || getSelectedCards());
+  if(!blitzDeck.length){ alert('No cards in selected categories.'); return; }
+  blitzIdx = 0; blitzCorrect = 0; blitzAnswered = false;
+  showScreen('blitz');
+  renderBlitz();
+}
+function renderBlitz(){
+  if(blitzIdx >= blitzDeck.length){ showBlitzResults(); return; }
+  const c = blitzDeck[blitzIdx];
+  blitzAnswered = false;
+  document.getElementById('blitz-bar').style.width = (blitzIdx/blitzDeck.length*100)+'%';
+  document.getElementById('blitz-cnt').textContent = `${blitzIdx+1} / ${blitzDeck.length}`;
+  const catObj = CATS.find(x => x.id === c.cat) || {label:c.cat};
+  document.getElementById('blitz-cat').textContent = catObj.label.replace(/^.+?\s/,'');
+  document.getElementById('blitz-q').textContent = c.q;
+  const inp = document.getElementById('blitz-in');
+  inp.value = '';
+  inp.disabled = false;
+  inp.style.borderColor = 'var(--bdr)';
+  inp.focus();
+  document.getElementById('blitz-fb').style.display = 'none';
+  document.getElementById('blitz-next').style.display = 'none';
+  document.getElementById('blitz-submit').style.display = 'inline-block';
+  document.getElementById('blitz-correct').textContent = blitzCorrect;
+  document.getElementById('blitz-total-cnt').textContent = blitzIdx;
+}
+function blitzKey(e){ if(e.key === 'Enter') submitBlitz(); }
+function submitBlitz(){
+  if(blitzAnswered) return;
+  blitzAnswered = true;
+  const inp = document.getElementById('blitz-in');
+  const userAns = inp.value.trim().toLowerCase();
+  const correct = blitzDeck[blitzIdx].a.toLowerCase();
+  const fb = document.getElementById('blitz-fb');
+  const isCorrect = fuzzyMatch(userAns, correct);
+  if(isCorrect){
+    blitzCorrect++;
+    inp.style.borderColor = 'var(--ok)';
+    fb.style.background = 'var(--okb)'; fb.style.border = '1px solid var(--ok)'; fb.style.color = 'var(--ok)';
+    fb.textContent = '✓ Correct! ' + blitzDeck[blitzIdx].a;
+  } else {
+    inp.style.borderColor = 'var(--er)';
+    fb.style.background = 'var(--erb)'; fb.style.border = '1px solid var(--er)'; fb.style.color = 'var(--er)';
+    fb.textContent = `✗ Answer: ${blitzDeck[blitzIdx].a} — ${blitzDeck[blitzIdx].desc}`;
+    missedCards.push(blitzDeck[blitzIdx]);
+  }
+  fb.style.display = 'block';
+  inp.disabled = true;
+  document.getElementById('blitz-submit').style.display = 'none';
+  document.getElementById('blitz-next').style.display = 'inline-block';
+  document.getElementById('blitz-correct').textContent = blitzCorrect;
+  document.getElementById('blitz-total-cnt').textContent = blitzIdx+1;
+}
+function nextBlitz(){ blitzIdx++; renderBlitz(); }
+function fuzzyMatch(user, correct){
+  if(!user) return false;
+  if(correct.includes(user) || user.includes(correct.split('(')[0].trim().toLowerCase())) return true;
+  // check any word in answer
+  const words = correct.split(/\s+/).filter(w => w.length > 3);
+  return words.some(w => user.includes(w.toLowerCase()));
+}
+function showBlitzResults(){
+  const pct = Math.round(blitzCorrect/blitzDeck.length*100);
+  showResults({
+    mode:'blitz', correct:blitzCorrect, total:blitzDeck.length, pct,
+    missed:[],
+    msg: pct >= 80 ? "Pure recall — you know this cold! 🔥" : pct >= 60 ? "Good memory work. Drill the misses again." : "Keep at it — this mode builds real recall."
+  });
+}
+
+// ═══════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════
+function showResults({mode, correct, total, pct, missed, msg}){
+  missedCards = missed || [];
+  showScreen('results');
+  document.getElementById('res-icon').textContent = pct >= 80 ? '🌿' : pct >= 60 ? '📚' : '💪';
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-msg').textContent = msg;
+  document.getElementById('res-stats').innerHTML = `
+    <div class="sbox"><div class="n">${correct}</div><div class="l">Correct</div></div>
+    <div class="sbox"><div class="n">${total-correct}</div><div class="l">Missed</div></div>
+    <div class="sbox"><div class="n">${total}</div><div class="l">Total</div></div>`;
+  const retryBtn = document.getElementById('retry-btn');
+  retryBtn.style.display = missedCards.length ? 'block' : 'none';
+  if(pct >= 90) confetti();
+}
+function retryMissed(){
+  if(!missedCards.length) return;
+  if(currentMode === 'flashcard') initFlashcard(missedCards);
+  else if(currentMode === 'quiz') { missedCards=[]; initQuiz(missedCards); }
+  else if(currentMode === 'blitz') initBlitz(missedCards);
+  else initFlashcard(missedCards);
+}
+
+// ═══════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════
+function confetti(){
+  const cv = document.getElementById('cc');
+  cv.style.display = 'block';
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const pieces = Array.from({length:80}, () => ({
+    x: Math.random()*innerWidth, y: Math.random()*innerHeight - innerHeight,
+    r: Math.random()*6+3, d: Math.random()*20+5,
+    color: ['#6b8f71','#8aab8f','#c8b89a','#a09070','#4a6b50','#3d6b62'][Math.floor(Math.random()*6)],
+    tilt: Math.random()*10-10, angle: 0
+  }));
+  let frame = 0;
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pieces.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.color; ctx.fill();
+      p.y += p.d*.4; p.angle += .05; p.x += Math.sin(p.angle)*2;
+    });
+    frame++;
+    if(frame < 120) requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,cv.width,cv.height); cv.style.display='none'; }
+  }
+  draw();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+initHome();
+</script>
+</body>
+</html>
